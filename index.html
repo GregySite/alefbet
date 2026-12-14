@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alef-Bet et guématria</title>
+<meta name="claude:search" content="Petit site d'entraînement pour mémoriser l'ordre de l'alphabet hébreu et la valeur numérique de chaque lettre. On y voit l'alphabet rangé en trois lignes (unités, dizaines, centaines), on joue à des quiz lettre-valeur, à remettre les lettres dans l'ordre, et on calcule la guématria d'un mot avec un clavier hébreu. Style flashcards et calculateur, bleu profond et blanc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1626);--ink:light-dark(#121826,#eef2fa);--mute:light-dark(#5b6577,#9aa6bd);--blue:light-dark(#1d4ea3,#16397a);--pale:light-dark(#e8eef9,#172443);--line:light-dark(#d3dcec,#2a3a5e);--acc:#e2513a;--ok:light-dark(#1f8a4c,#43c07a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.he{font-family:"Frank Ruhl Libre",serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px}
+.chip{min-height:40px;padding:8px 14px;border-radius:99px;background:var(--pale);border:1px solid var(--line);font-size:15px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding:22px 0 0}
+header h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
+header p{color:#dbe5f7;max-width:60ch}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:14px}
+nav button{flex:none;padding:12px 16px;min-height:44px;border-radius:12px 12px 0 0;color:#dbe5f7;font-weight:500}
+nav button.on{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Alef-Bet <span class="he">א ב ג</span> et guématria</h1>
+    <p>22 lettres = 9 unités, 9 dizaines, 4 centaines. Connaître l'ordre, c'est connaître la valeur.</p>
+    <nav id="tabs">
+      <button data-t="apprendre" class="on">Apprendre</button>
+      <button data-t="ordre">Ordre</button>
+      <button data-t="quiz">Quiz valeurs</button>
+      <button data-t="calcul">Calculateur</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+section.v{display:none;padding:20px 0 40px}
+section.v.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;direction:rtl}
+.lab{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px;font-weight:500}
+.lab small{color:var(--mute);font-weight:400}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:3/4;border-radius:10px;background:var(--pale);border:1px solid var(--line);padding:2px}
+.cell b{font-family:"Frank Ruhl Libre",serif;font-size:clamp(24px,6.5vw,40px);line-height:1;font-weight:700}
+.cell i{font-style:normal;font-size:clamp(11px,2.6vw,14px);color:var(--mute);margin-top:4px}
+.cell.fin{opacity:.45;border-style:dashed}
+.cell.sel{background:var(--acc);border-color:var(--acc);color:#fff}.cell.sel i{color:#fff}
+.hide .cell:not(.sel) i{visibility:hidden}
+.card{margin-top:16px;padding:16px;border-radius:14px;border:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.card .big{font-family:"Frank Ruhl Libre",serif;font-size:84px;line-height:1;color:var(--blue);font-weight:700;min-width:80px;text-align:center}
+:root[data-theme=dark] .card .big{color:#8fb1ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card .big{color:#8fb1ee}}
+.card h3{margin:0;font-size:22px}
+.card .val{font-size:30px;font-weight:700;color:var(--acc)}
+.tip{margin-top:20px;padding:16px;border-radius:14px;background:var(--pale)}
+.words{display:flex;flex-wrap:wrap;gap:8px;direction:rtl;margin-top:8px}
+.words span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:24px}
+.words em{display:block;font-style:normal;font-size:12px;color:var(--mute);direction:ltr;text-align:center;font-family:Rubik,sans-serif}
+</style>
+<section class="v on" id="apprendre">
+  <div class="wrap">
+    <h2>Les trois rangées</h2>
+    <p>Lis de droite à gauche. Touche une lettre pour voir son nom, sa place et ses voisines.</p>
+    <div class="row"><button class="chip" id="masq">Masquer les valeurs</button></div>
+    <div id="grids"></div>
+    <div class="card" id="det"></div>
+    <div class="tip">
+      <strong>Les 6 mots-repères pour l'ordre</strong>
+      <p style="margin-top:6px">Dis-les comme des mots, à voix haute : l'alphabet entier tient dedans.</p>
+      <div class="words he" id="words"></div>
+      <p style="margin-top:12px"><strong>Les ancres :</strong> <span class="he">י</span> = 10 (début des dizaines), <span class="he">ק</span> = 100 (début des centaines), <span class="he">ת</span> = 400 (la dernière). Les lettres finales <span class="he">ך ם ן ף ץ</span> valent comme leur forme normale ; seule la « grande guématria » leur donne 500 à 900.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.q{margin-top:14px;padding:18px;border-radius:14px;border:1px solid var(--line);text-align:center}
+.q .ask{font-size:17px;color:var(--mute)}
+.q .show{font-family:"Frank Ruhl Libre",serif;font-size:76px;line-height:1.1;font-weight:700}
+.q .show.num{font-family:Rubik,sans-serif;font-size:56px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.opts button{min-height:60px;border-radius:12px;background:var(--pale);border:1px solid var(--line);font-size:26px;font-weight:500}
+.opts button.he{font-size:36px}
+.opts button.good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.bad{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fb{min-height:26px;margin-top:10px;font-weight:500}
+.stats{display:flex;gap:18px;justify-content:center;color:var(--mute);font-size:14px;margin-top:6px}
+.stats b{color:var(--ink);font-size:18px}
+.next{margin-top:10px;min-height:44px;padding:10px 22px;border-radius:12px;background:var(--blue);color:#fff;font-weight:500}
+.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:rtl;min-height:64px;margin-top:12px;padding:8px;border-radius:12px;background:var(--pale)}
+.tray span,.pool button{font-family:"Frank Ruhl Libre",serif;font-size:32px;width:52px;height:56px;display:grid;place-items:center;border-radius:10px}
+.tray span{background:var(--bg);border:1px solid var(--line)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.pool button{background:var(--blue);color:#fff}
+.pool button.shake{background:var(--acc);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style>
+<section class="v" id="ordre">
+  <div class="wrap">
+    <h2>Qui vient après ?</h2>
+    <div class="row" id="dirChips">
+      <button class="chip on" data-d="1">Après</button>
+      <button class="chip" data-d="-1">Avant</button>
+    </div>
+    <div class="q">
+      <div class="ask" id="oAsk"></div>
+      <div class="show" id="oShow"></div>
+      <div class="opts" id="oOpts"></div>
+      <div class="fb" id="oFb"></div>
+      <div class="stats"><span>Score <b id="oSc">0</b></span><span>Série <b id="oSt">0</b></span></div>
+    </div>
+
+    <h2 style="margin-top:28px">Remets dans l'ordre</h2>
+    <p>Touche les lettres dans l'ordre de l'alphabet (elles se rangent de droite à gauche).</p>
+    <div class="row" id="lenChips">
+      <button class="chip on" data-n="6">6 lettres</button>
+      <button class="chip" data-n="11">11 lettres</button>
+      <button class="chip" data-n="22">Tout l'alphabet</button>
+    </div>
+    <div class="q">
+      <div class="tray" id="tray"></div>
+      <div class="pool" id="pool"></div>
+      <div class="fb" id="rFb"></div>
+      <button class="next" id="rNew">Nouvelle série</button>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="quiz">
+  <div class="wrap">
+    <h2>Quiz des valeurs</h2>
+    <p>Les lettres que tu rates reviennent plus souvent.</p>
+    <div class="row" id="modeChips">
+      <button class="chip on" data-m="lv">Lettre → valeur</button>
+      <button class="chip" data-m="vl">Valeur → lettre</button>
+      <button class="chip" data-m="mx">Mélange</button>
+    </div>
+    <div class="row" id="rangeChips">
+      <button class="chip" data-r="0">1 à 9</button>
+      <button class="chip" data-r="1">10 à 90</button>
+      <button class="chip" data-r="2">100 à 400</button>
+      <button class="chip on" data-r="a">Tout</button>
+    </div>
+    <div class="q">
+      <div class="ask" id="qAsk"></div>
+      <div class="show" id="qShow"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="fb" id="qFb"></div>
+      <div class="stats"><span>Score <b id="qSc">0</b></span><span>Série <b id="qSt">0</b></span><span>Record <b id="qBest">0</b></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.inp{width:100%;font-size:30px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);direction:rtl;font-family:"Frank Ruhl Libre",serif}
+.kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;direction:rtl;margin-top:10px}
+.kb button{min-height:48px;border-radius:10px;background:var(--pale);border:1px solid var(--line);font-family:"Frank Ruhl Libre",serif;font-size:26px}
+.kb button.f{opacity:.7}
+.kb button.w{font-family:Rubik,sans-serif;font-size:15px}
+.tot{font-size:52px;font-weight:700;color:var(--acc);line-height:1.1;margin-top:14px}
+.brk{display:flex;flex-wrap:wrap;gap:6px;direction:rtl;margin-top:8px}
+.brk span{background:var(--pale);border-radius:8px;padding:4px 8px;font-size:15px}
+.brk span b{font-family:"Frank Ruhl Libre",serif;font-size:22px;margin-left:4px}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;margin-top:10px}
+.inv input{width:100%;font-size:24px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.inv output{font-family:"Frank Ruhl Libre",serif;font-size:38px;direction:rtl;text-align:center}
+</style>
+<section class="v" id="calcul">
+  <div class="wrap">
+    <h2>Guématria d'un mot</h2>
+    <p>Tape avec le clavier du téléphone ou avec celui-ci, rangé dans l'ordre de l'alphabet.</p>
+    <input class="inp" id="word" value="שלום" autocomplete="off" aria-label="Mot en hébreu">
+    <div class="kb" id="kb"></div>
+    <div class="row"><button class="chip" id="gadol">Grande guématria (finales 500–900)</button></div>
+    <div class="tot" id="tot"></div>
+    <div class="brk" id="brk"></div>
+
+    <h2 style="margin-top:30px">Nombre → lettres</h2>
+    <p>Pratique pour lire une date ou un numéro (ex. l'année 5787).</p>
+    <div class="inv">
+      <input type="number" id="num" value="5787" min="1" max="9999" inputmode="numeric" aria-label="Nombre">
+      <output id="numOut"></output>
+    </div>
+    <p style="color:var(--mute);font-size:14px;margin-top:8px">15 et 16 s'écrivent <span class="he">ט״ו</span> et <span class="he">ט״ז</span> (on évite d'écrire le Nom divin).</p>
+  </div>
+</section>
+
+<script>
+{
+const L=[['א','Alef',1],['ב','Bet',2],['ג','Guimel',3],['ד','Dalet',4],['ה','Hé',5],['ו','Vav',6],['ז','Zayin',7],['ח','Het',8],['ט','Tet',9],['י','Youd',10],['כ','Kaf',20,'ך'],['ל','Lamed',30],['מ','Mem',40,'ם'],['נ','Noun',50,'ן'],['ס','Samekh',60],['ע','Ayin',70],['פ','Pé',80,'ף'],['צ','Tsadi',90,'ץ'],['ק','Kouf',100],['ר','Resh',200],['ש','Shin',300],['ת','Tav',400]];
+const FIN={'ך':[20,500,'Kaf sofit'],'ם':[40,600,'Mem sofit'],'ן':[50,700,'Noun sofit'],'ף':[80,800,'Pé sofit'],'ץ':[90,900,'Tsadi sofit']};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('ab-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ab-'+k,JSON.stringify(v))}catch(e){}}};
+
+/* onglets */
+const tabs=document.querySelectorAll('#tabs button');
+function show(t){tabs.forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id===t));store.set('tab',t)}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+show(store.get('tab','apprendre'));
+
+/* apprendre */
+const rows=[['Unités',L.slice(0,9),'1 → 9'],['Dizaines',L.slice(9,18),'10 → 90'],['Centaines',L.slice(18),'100 → 400, puis finales 500 → 900']];
+const finRow=Object.entries(FIN).map(([c,v])=>[c,v[2],v[1],null,1]);
+$('grids').innerHTML=rows.map((r,ri)=>{
+  const items=ri===2?r[1].concat(finRow):r[1];
+  return `<div class="lab"><span>${r[0]}</span><small>${r[2]}</small></div><div class="grid">${items.map(x=>`<button class="cell${x[4]?' fin':''}" data-c="${x[0]}"><b>${x[0]}</b><i>${x[2]}</i></button>`).join('')}</div>`}).join('');
+function detail(c){
+  document.querySelectorAll('.cell').forEach(e=>e.classList.toggle('sel',e.dataset.c===c));
+  const i=L.findIndex(x=>x[0]===c);
+  if(i<0){const f=FIN[c];$('det').innerHTML=`<div class="big">${c}</div><div><h3>${f[2]}</h3><div class="val">${f[0]}</div><p>Forme finale (en fin de mot). Vaut ${f[0]} comme la lettre normale ; ${f[1]} seulement en grande guématria.</p></div>`;return}
+  const x=L[i],p=L[i-1],n=L[i+1];
+  $('det').innerHTML=`<div class="big">${x[0]}</div><div><h3>${x[1]}</h3><div class="val">${x[2]}</div><p>Lettre n° ${i+1} sur 22${x[3]?` · finale : <span class="he" style="font-size:22px">${x[3]}</span>`:''}</p><p>Avant : <span class="he" style="font-size:22px">${p?p[0]:'—'}</span> ${p?p[1]:''} · Après : <span class="he" style="font-size:22px">${n?n[0]:'—'}</span> ${n?n[1]:''}</p></div>`;
+}
+$('grids').onclick=e=>{const b=e.target.closest('.cell');if(b)detail(b.dataset.c)};
+detail('א');
+let masked=false;
+$('masq').onclick=()=>{masked=!masked;$('grids').classList.toggle('hide',masked);$('masq').classList.toggle('on',masked);$('masq').textContent=masked?'Afficher les valeurs':'Masquer les valeurs'};
+const W=[['אבגד','Abgad'],['הוז','Havaz'],['חטי','Hati'],['כלמן','Kalman'],['סעפץ','Saafats'],['קרשת','Karshat']];
+$('words').innerHTML=W.map(w=>`<span>${w[0]}<em>${w[1]}</em></span>`).join('');
+
+/* qui vient après */
+let dir=1,oSc=0,oSt=0,oLock=false;
+function oNew(){
+  oLock=false;$('oFb').textContent='';
+  const i=dir===1?rnd(21):1+rnd(21),t=i+dir;
+  $('oAsk').textContent=dir===1?'Quelle lettre vient après ?':'Quelle lettre vient avant ?';
+  $('oShow').textContent=L[i][0];
+  const near=shuf([i-2,i-1,i+1,i+2,i+3,i-3].filter(k=>k>=0&&k<22&&k!==t&&k!==i)).slice(0,3);
+  const opts=shuf(near.concat(t));
+  $('oOpts').innerHTML=opts.map(k=>`<button class="he" data-k="${k}">${L[k][0]}</button>`).join('');
+  $('oOpts').dataset.t=t;$('oOpts').dataset.i=i;
+}
+$('oOpts').onclick=e=>{
+  const b=e.target.closest('button');if(!b||oLock)return;oLock=true;
+  const t=+$('oOpts').dataset.t,i=+$('oOpts').dataset.i,ok=+b.dataset.k===t;
+  $('oOpts').querySelectorAll('button').forEach(x=>{if(+x.dataset.k===t)x.classList.add('good')});
+  if(ok){oSc++;oSt++}else{b.classList.add('bad');oSt=0}
+  $('oFb').textContent=(ok?'Oui ! ':'Non : ')+(dir===1?`${L[i][1]} → ${L[t][1]}`:`${L[t][1]} → ${L[i][1]}`);
+  $('oSc').textContent=oSc;$('oSt').textContent=oSt;
+  setTimeout(oNew,ok?800:1800);
+};
+$('dirChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=+b.dataset.d;$('dirChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));oNew()};
+oNew();
+
+/* remettre dans l'ordre */
+let rLen=6,seq=[],pos=0,t0=0;
+function rNew(){
+  const s=rLen===22?0:rnd(23-rLen);
+  seq=L.slice(s,s+rLen).map(x=>x[0]);pos=0;t0=Date.now();
+  $('tray').innerHTML='';$('rFb').textContent=rLen===22?`Record : ${fmt(store.get('best22',0))}`:'';
+  $('pool').innerHTML=shuf(seq).map(c=>`<button class="he">${c}</button>`).join('');
+}
+const fmt=ms=>ms?(ms/1000).toFixed(1)+' s':'—';
+$('pool').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.textContent===seq[pos]){
+    b.remove();$('tray').insertAdjacentHTML('beforeend',`<span>${seq[pos]}</span>`);pos++;
+    if(pos===seq.length){const ms=Date.now()-t0;let m=`Bravo ! ${fmt(ms)}`;
+      if(rLen===22){const best=store.get('best22',0);if(!best||ms<best){store.set('best22',ms);m+=' · nouveau record !'}}
+      $('rFb').textContent=m}
+  }else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}
+};
+$('rNew').onclick=rNew;
+$('lenChips').onclick=e=>{const b=e.target.closest('button');if(!b)return;rLen=+b.dataset.n;$('lenChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));rNew()};
+rNew();
+
+/* quiz valeurs */
+let mode='lv',range='a',qSc=0,qSt=0,qLock=false,cur=0,curMode='lv';
+let w=store.get('w',L.map(()=>1));if(w.length!==22)w=L.map(()=>1);
+let best=store.get('best',0);$('qBest').textContent=best;
+function pool(){return range==='a'?L.map((_,i)=>i):range==='2'?[18,19,20,21]:[...Array(9)].map((_,k)=>k+9*+range)}
+function pick(ids){const tot=ids.reduce((s,i)=>s+w[i],0);let r=Math.random()*tot;for(const i of ids){r-=w[i];if(r<=0)return i}return ids[0]}
+function qNew(){
+  qLock=false;$('qFb').textContent='';
+  const ids=pool();let i=pick(ids);if(i===cur&&ids.length>1)i=pick(ids);cur=i;
+  curMode=mode==='mx'?(Math.random()<.5?'lv':'vl'):mode;
+  const all=L.map((_,k)=>k).filter(k=>k!==i);
+  const close=shuf(all.filter(k=>Math.abs(k-i)<=4)).slice(0,3);
+  const opts=shuf(close.concat(i));
+  if(curMode==='lv'){$('qAsk').textContent='Combien vaut cette lettre ?';$('qShow').className='show';$('qShow').textContent=L[i][0];
+    $('qOpts').innerHTML=opts.map(k=>`<button data-k="${k}">${L[k][2]}</button>`).join('')}
+  else{$('qAsk').textContent='Quelle lettre vaut…';$('qShow').className='show num';$('qShow').textContent=L[i][2];
+    $('qOpts').innerHTML=opts.map(k=>`<button class="he" data-k="${k}">${L[k][0]}</button>`).join('')}
+}
+$('qOpts').onclick=e=>{
+  const b=e.target.closest('button');if(!b||qLock)return;qLock=true;
+  const ok=+b.dataset.k===cur,x=L[cur];
+  $('qOpts').querySelectorAll('button').forEach(y=>{if(+y.dataset.k===cur)y.classList.add('good')});
+  if(ok){qSc++;qSt++;w[cur]=Math.max(.4,w[cur]*.7)}else{b.classList.add('bad');qSt=0;w[cur]=Math.min(8,w[cur]+2)}
+  store.set('w',w);
+  if(qSt>best){best=qSt;store.set('best',best);$('qBest').textContent=best}
+  const grp=cur<9?'unités':cur<18?'dizaines':'centaines',place=cur<18?cur%9+1:cur-17;
+  $('qFb').innerHTML=`${ok?'Oui !':'Non :'} <span class="he" style="font-size:22px">${x[0]}</span> ${x[1]} = ${x[2]} (${place}${place===1?'re':'e'} des ${grp})`;
+  $('qSc').textContent=qSc;$('qSt').textContent=qSt;
+  setTimeout(qNew,ok?900:2200);
+};
+function chips(id,key,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[key]);qNew()}}
+chips('modeChips','m',v=>mode=v);chips('rangeChips','r',v=>range=v);
+qNew();
+
+/* calculateur */
+let gadol=false;
+const kbKeys=L.map(x=>x[0]).concat(Object.keys(FIN));
+$('kb').innerHTML=kbKeys.map(c=>`<button data-c="${c}"${FIN[c]?' class="f"':''}>${c}</button>`).join('')+`<button class="w" data-c=" ">espace</button><button class="w" data-c="del">⌫</button><button class="w" data-c="clr">effacer</button>`;
+$('kb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,inp=$('word');
+  if(c==='del')inp.value=inp.value.slice(0,-1);else if(c==='clr')inp.value='';else inp.value+=c;calc()};
+function val(c){const i=L.findIndex(x=>x[0]===c);if(i>=0)return L[i][2];if(FIN[c])return gadol?FIN[c][1]:FIN[c][0];return 0}
+function calc(){
+  const chars=[...$('word').value].filter(c=>val(c));
+  const tot=chars.reduce((s,c)=>s+val(c),0);
+  $('tot').textContent=tot?tot.toLocaleString('fr-FR'):'0';
+  $('brk').innerHTML=chars.map(c=>`<span><b>${c}</b>${val(c)}</span>`).join('');
+}
+$('word').oninput=calc;
+$('gadol').onclick=()=>{gadol=!gadol;$('gadol').classList.toggle('on',gadol);calc()};
+calc();
+
+function toHeb(n){
+  let out='';
+  for(const v of [400,300,200,100]){const c=L.find(x=>x[2]===v)[0];while(n>=v){out+=c;n-=v}}
+  if(n===15)out+='טו';else if(n===16)out+='טז';
+  else{if(n>=10){out+=L.find(x=>x[2]===Math.floor(n/10)*10)[0];n%=10}if(n)out+=L[n-1][0]}
+  return out;
+}
+function mark(s){return s.length===1?s+'׳':s.slice(0,-1)+'״'+s.slice(-1)}
+function inv(){
+  const n=Math.floor(+$('num').value);
+  if(!n||n<1||n>9999){$('numOut').textContent='';return}
+  const th=Math.floor(n/1000),r=n%1000;
+  const main=r?mark(toHeb(r)):'';
+  $('numOut').textContent=th?(L[th-1][0]+'׳'+(main?' '+main:'')):main;
+}
+$('num').oninput=inv;inv();
+}
+</script>
+</body>
+</html>
